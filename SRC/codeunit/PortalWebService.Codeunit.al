@@ -6808,47 +6808,49 @@ HRApplicantQualifications_2.RenewalDate := ApplicantEducationBackground.RenewalD
                                 ReqLine.Modify();
 
                                 //Issue
-                                if InventorySetup.Get() then begin
-                                    InventorySetup.TestField(InventorySetup."Item Jnl Template");
-                                    InventorySetup.TestField(InventorySetup."Item Jnl Batch");
+                                if ReqLine.Quantity > 0 then begin
+                                    if InventorySetup.Get() then begin
+                                        InventorySetup.TestField(InventorySetup."Item Jnl Template");
+                                        InventorySetup.TestField(InventorySetup."Item Jnl Batch");
+                                        GenJnline.Reset();
+                                        GenJnline.SetRange(GenJnline."Journal Template Name", InventorySetup."Item Jnl Template");
+                                        GenJnline.SetRange(GenJnline."Journal Batch Name", InventorySetup."Item Jnl Batch");
+                                        if GenJnline.Find('-') then
+                                            GenJnline.DeleteAll();
+                                        if ReqLine.Quantity <= 0 then
+                                            Error('Quantity to issue must be greater than zero');
+                                        if Storeheaders."Issuing Store" = '' then
+                                            Storeheaders."Issuing Store" := ReqLine."Issuing Store";
+                                        Storeheaders.TestField("Issuing Store");
+                                        LineNo := LineNo + 1000;
+                                        GenJnline.Init();
+                                        GenJnline."Journal Template Name" := InventorySetup."Item Jnl Template";
+                                        GenJnline."Journal Batch Name" := InventorySetup."Item Jnl Batch";
+                                        GenJnline."Line No." := LineNo;
+                                        GenJnline.Validate("Posting Date", Today);
+                                        GenJnline.Validate("Entry Type", GenJnline."Entry Type"::"Negative Adjmt.");
+                                        GenJnline."Document No." := RequisitionLIne2."Requistion No";
+                                        EnsureItemUnitOfMeasure(ReqLine."No.");
+                                        // Validating the item brings in UoM, unit cost, Gen. Prod. and Inventory Posting Groups from the Item card
+                                        GenJnline.Validate("Item No.", ReqLine."No.");
+                                        // Default when the Item card has no Gen. Prod. Posting Group
+                                        if GenJnline."Gen. Prod. Posting Group" = '' then
+                                            GenJnline."Gen. Prod. Posting Group" := 'GOODS';
+                                        if GenJnline."Inventory Posting Group" = '' then
+                                            Error('Item %1 has no Inventory Posting Group. Set it on the Item card.', ReqLine."No.");
+                                        if ReqLine."Gen. Bus. Posting Group" <> '' then
+                                            GenJnline.Validate("Gen. Bus. Posting Group", ReqLine."Gen. Bus. Posting Group");
+                                        GenJnline.Validate("Location Code", Storeheaders."Issuing Store");
+                                        GenJnline.Description := ReqLine.Description;
+                                        GenJnline.Validate(Quantity, ReqLine.Quantity);
+                                        GenJnline.Insert(true);
+                                    end;
+                                    //Post Entries
                                     GenJnline.Reset();
                                     GenJnline.SetRange(GenJnline."Journal Template Name", InventorySetup."Item Jnl Template");
                                     GenJnline.SetRange(GenJnline."Journal Batch Name", InventorySetup."Item Jnl Batch");
-                                    if GenJnline.Find('-') then
-                                        GenJnline.DeleteAll();
-                                    if ReqLine.Quantity <= 0 then
-                                        Error('Quantity to issue must be greater than zero');
-                                    if Storeheaders."Issuing Store" = '' then
-                                        Storeheaders."Issuing Store" := ReqLine."Issuing Store";
-                                    Storeheaders.TestField("Issuing Store");
-                                    LineNo := LineNo + 1000;
-                                    GenJnline.Init();
-                                    GenJnline."Journal Template Name" := InventorySetup."Item Jnl Template";
-                                    GenJnline."Journal Batch Name" := InventorySetup."Item Jnl Batch";
-                                    GenJnline."Line No." := LineNo;
-                                    GenJnline.Validate("Posting Date", Today);
-                                    GenJnline.Validate("Entry Type", GenJnline."Entry Type"::"Negative Adjmt.");
-                                    GenJnline."Document No." := RequisitionLIne2."Requistion No";
-                                    EnsureItemUnitOfMeasure(ReqLine."No.");
-                                    // Validating the item brings in UoM, unit cost, Gen. Prod. and Inventory Posting Groups from the Item card
-                                    GenJnline.Validate("Item No.", ReqLine."No.");
-                                    // Default when the Item card has no Gen. Prod. Posting Group
-                                    if GenJnline."Gen. Prod. Posting Group" = '' then
-                                        GenJnline."Gen. Prod. Posting Group" := 'GOODS';
-                                    if GenJnline."Inventory Posting Group" = '' then
-                                        Error('Item %1 has no Inventory Posting Group. Set it on the Item card.', ReqLine."No.");
-                                    if ReqLine."Gen. Bus. Posting Group" <> '' then
-                                        GenJnline.Validate("Gen. Bus. Posting Group", ReqLine."Gen. Bus. Posting Group");
-                                    GenJnline.Validate("Location Code", Storeheaders."Issuing Store");
-                                    GenJnline.Description := ReqLine.Description;
-                                    GenJnline.Validate(Quantity, ReqLine.Quantity);
-                                    GenJnline.Insert(true);
+                                    Codeunit.Run(Codeunit::"Item Jnl.-Post Batch", GenJnline);
                                 end;
-                                //Post Entries
-                                GenJnline.Reset();
-                                GenJnline.SetRange(GenJnline."Journal Template Name", InventorySetup."Item Jnl Template");
-                                GenJnline.SetRange(GenJnline."Journal Batch Name", InventorySetup."Item Jnl Batch");
-                                Codeunit.Run(Codeunit::"Item Jnl.-Post Batch", GenJnline);
                                 ReqLine.Issued := true;
                                 ReqLine.Modify();
                                 Storeheaders."Issued By" := UserCode;

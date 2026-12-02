@@ -1175,6 +1175,7 @@ Table 52193901 "Store Requistion Headers"
             //     Error('Insufficient rights to receive items/assets');
             Empl.Reset();
             Empl.SetRange(Empl."User ID", UsersRec."User ID");
+            Empl.SetRange(Status, Empl.Status::Active);
             if Empl.Find('-') then begin
                 "Employee Code" := Empl."No.";
                 "Employee Name" := Empl."First Name" + ' ' + Empl."Last Name";
@@ -1200,6 +1201,7 @@ Table 52193901 "Store Requistion Headers"
                 //     Error('Insufficient rights to receive items/assets');
                 Empl.Reset();
                 Empl.SetRange(Empl."User ID", UsersRec."User ID");
+                Empl.SetRange(Status, Empl.Status::Active);
                 if Empl.Find('-') then begin
                     "Employee Code" := Empl."No.";
                     "Employee Name" := Empl."First Name" + ' ' + Empl."Last Name";

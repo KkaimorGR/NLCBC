@@ -184,6 +184,10 @@ pageextension 52193481 pageextension50154 extends "Fixed Asset Card"
                 ApplicationArea = all;
                 Editable = false;
             }
+            field("Responsibility Center"; "Responsibility Center")
+            {
+                ApplicationArea = all;
+            }
 
             // field("Make/Model"; Rec."Make/Model")
             // {
@@ -303,12 +307,7 @@ pageextension 52193481 pageextension50154 extends "Fixed Asset Card"
                         rec."Returned Reason" := '';
                 end;
             }
-            field("Responsibility Center"; "Responsibility Center")
-            {
-                ApplicationArea = all;
-                Editable = false;
-                Visible = false;
-            }
+
             field("Department Name"; "Department Name")
             {
                 ApplicationArea = all;

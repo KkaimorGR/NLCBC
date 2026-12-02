@@ -739,14 +739,14 @@ tableextension 52193487 tableextension50160 extends "Fixed Asset"
             exit(false);
 
         DimValue1 := CopyStr(HREmployee."Global Dimension 1 Code", 1, MaxStrLen(DimValue1));
-        DimValue2 := CopyStr(HREmployee."Global Dimension 2 Code", 1, MaxStrLen(DimValue2));
+        DimValue2 := CopyStr(HREmployee."Responsibility Center", 1, MaxStrLen(DimValue2));
 
-        if (DimValue1 <> '') and (DimValue1 <> Rec."Global Dimension 1 Code") then begin
-            Rec.Validate("Global Dimension 1 Code", DimValue1);
-            Updated := true;
-        end;
-        if (DimValue2 <> '') and (DimValue2 <> Rec."Global Dimension 2 Code") then begin
-            Rec.Validate("Global Dimension 2 Code", DimValue2);
+        // if (DimValue1 <> '') and (DimValue1 <> Rec."Global Dimension 1 Code") then begin
+        //     Rec.Validate("Global Dimension 1 Code", DimValue1);
+        //     Updated := true;
+        // end;
+        if (DimValue2 <> '') and (DimValue2 <> Rec."Responsibility Center") then begin
+            Rec.Validate("Responsibility Center", DimValue2);
             Updated := true;
         end;
 
