@@ -41,51 +41,55 @@ codeunit 52193458 SupplyChainWebServices
                                     Error('The item has been issued!');
 
                                 //Issue
-                                if InventorySetup.Get() then begin
-                                    InventorySetup.TestField(InventorySetup."Item Jnl Template");
-                                    InventorySetup.TestField(InventorySetup."Item Jnl Batch");
+                                if ReqLine.Quantity > 0 then begin
+
+                                    if InventorySetup.Get() then begin
+                                        InventorySetup.TestField(InventorySetup."Item Jnl Template");
+                                        InventorySetup.TestField(InventorySetup."Item Jnl Batch");
+                                        GenJnline.Reset();
+                                        GenJnline.SetRange(GenJnline."Journal Template Name", InventorySetup."Item Jnl Template");
+                                        GenJnline.SetRange(GenJnline."Journal Batch Name", InventorySetup."Item Jnl Batch");
+                                        if GenJnline.Find('-') then
+                                            GenJnline.DeleteAll();
+                                        LineNo := LineNo + 1000;
+                                        GenJnline.Init();
+                                        GenJnline."Journal Template Name" := InventorySetup."Item Jnl Template";
+                                        GenJnline."Journal Batch Name" := InventorySetup."Item Jnl Batch";
+                                        GenJnline."Line No." := LineNo;
+                                        GenJnline."Entry Type" := GenJnline."Entry Type"::"Negative Adjmt.";
+                                        GenJnline."Document No." := RequisitionLIne2."Requistion No";
+                                        GenJnline."Item No." := ReqLine."No.";
+                                        //  GenJnline."Inventory Posting Group":=InventorySetup.INvt;
+                                        // if GenJnline."Inventory Posting Group"='' then
+                                        // GenJnline."Inventory Posting Group":='GOODS';
+                                        // GenJnline."Gen. Prod. Posting Group":=ReqLine."Gen. Prod. Posting Group";
+                                        if GenJnline."Gen. Prod. Posting Group" = '' then
+                                            GenJnline."Gen. Prod. Posting Group" := 'GOODS';
+                                        // GenJnline.Validate("Item No.");
+                                        GenJnline."Location Code" := RequisitionLIne2."Issuing Store";
+                                        // GenJnline.Validate("Location Code");
+                                        GenJnline."Posting Date" := Storeheaders."Request date";
+                                        GenJnline."Inventory Posting Group" := ReqLine."Gen. Prod. Posting Group";
+                                        GenJnline.Description := ReqLine.Description;
+                                        GenJnline.Quantity := ReqLine.Quantity;
+                                        GenJnline."Shortcut Dimension 1 Code" := Storeheaders."Global Dimension 1 Code";
+                                        GenJnline.Validate("Shortcut Dimension 1 Code");
+                                        GenJnline."Shortcut Dimension 2 Code" := Storeheaders."Shortcut Dimension 2 Code";
+                                        GenJnline.Validate("Shortcut Dimension 2 Code");
+                                        GenJnline.ValidateShortcutDimCode(3, Storeheaders."Shortcut Dimension 3 Code");
+                                        GenJnline.ValidateShortcutDimCode(4, Storeheaders."Shortcut Dimension 4 Code");
+                                        GenJnline.Quantity := ReqLine.Quantity;
+                                        GenJnline."Quantity (Base)" := ReqLine.Quantity;
+                                        GenJnline.Insert(true);
+                                    end;
+                                    //Post Entries
                                     GenJnline.Reset();
                                     GenJnline.SetRange(GenJnline."Journal Template Name", InventorySetup."Item Jnl Template");
                                     GenJnline.SetRange(GenJnline."Journal Batch Name", InventorySetup."Item Jnl Batch");
-                                    if GenJnline.Find('-') then
-                                        GenJnline.DeleteAll();
-                                    LineNo := LineNo + 1000;
-                                    GenJnline.Init();
-                                    GenJnline."Journal Template Name" := InventorySetup."Item Jnl Template";
-                                    GenJnline."Journal Batch Name" := InventorySetup."Item Jnl Batch";
-                                    GenJnline."Line No." := LineNo;
-                                    GenJnline."Entry Type" := GenJnline."Entry Type"::"Negative Adjmt.";
-                                    GenJnline."Document No." := RequisitionLIne2."Requistion No";
-                                    GenJnline."Item No." := ReqLine."No.";
-                                    //  GenJnline."Inventory Posting Group":=InventorySetup.INvt;
-                                    // if GenJnline."Inventory Posting Group"='' then
-                                    // GenJnline."Inventory Posting Group":='GOODS';
-                                    // GenJnline."Gen. Prod. Posting Group":=ReqLine."Gen. Prod. Posting Group";
-                                    if GenJnline."Gen. Prod. Posting Group" = '' then
-                                        GenJnline."Gen. Prod. Posting Group" := 'GOODS';
-                                    // GenJnline.Validate("Item No.");
-                                    GenJnline."Location Code" := RequisitionLIne2."Issuing Store";
-                                    // GenJnline.Validate("Location Code");
-                                    GenJnline."Posting Date" := Storeheaders."Request date";
-                                    GenJnline."Inventory Posting Group" := ReqLine."Gen. Prod. Posting Group";
-                                    GenJnline.Description := ReqLine.Description;
-                                    GenJnline.Quantity := ReqLine.Quantity;
-                                    GenJnline."Shortcut Dimension 1 Code" := Storeheaders."Global Dimension 1 Code";
-                                    GenJnline.Validate("Shortcut Dimension 1 Code");
-                                    GenJnline."Shortcut Dimension 2 Code" := Storeheaders."Shortcut Dimension 2 Code";
-                                    GenJnline.Validate("Shortcut Dimension 2 Code");
-                                    GenJnline.ValidateShortcutDimCode(3, Storeheaders."Shortcut Dimension 3 Code");
-                                    GenJnline.ValidateShortcutDimCode(4, Storeheaders."Shortcut Dimension 4 Code");
-                                    GenJnline.Quantity := ReqLine.Quantity;
-                                    GenJnline."Quantity (Base)" := ReqLine.Quantity;
-                                    GenJnline.Insert(true);
+                                    Codeunit.Run(Codeunit::"Item Jnl.-Post", GenJnline);
                                 end;
-                                //Post Entries
-                                GenJnline.Reset();
-                                GenJnline.SetRange(GenJnline."Journal Template Name", InventorySetup."Item Jnl Template");
-                                GenJnline.SetRange(GenJnline."Journal Batch Name", InventorySetup."Item Jnl Batch");
-                                Codeunit.Run(Codeunit::"Item Jnl.-Post", GenJnline);
                                 ReqLine.Issued := true;
+
                                 ReqLine.Modify();
                                 Storeheaders."Issued By" := UserId;
                                 Storeheaders.Modify();

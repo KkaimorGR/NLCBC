@@ -83,8 +83,39 @@ pageextension 52193482 pageextension50155 extends "Fixed Asset List"
     }
     actions
     {
-        addlast(Processing)
+        addafter(CalculateDepreciation)
         {
+            action("Update Dimensions from Staff")
+            {
+                ApplicationArea = All;
+                Promoted = true;
+                PromotedCategory = Report;
+                Caption = 'Update Dimensions from Staff';
+                Image = Dimensions;
+                ToolTip = 'Copy the Workstation and Directorate dimensions from the employee in Staff No to the selected fixed assets.';
+
+                trigger OnAction()
+                var
+                    FixedAsset: Record "Fixed Asset";
+                    UpdatedCount: Integer;
+                    SkippedCount: Integer;
+                begin
+                    CurrPage.SetSelectionFilter(FixedAsset);
+                    if not Confirm(UpdateDimFromStaffQst, false, FixedAsset.Count()) then
+                        exit;
+
+                    if FixedAsset.FindSet(true) then
+                        repeat
+                            if FixedAsset.UpdateDimensionsFromStaff() then
+                                UpdatedCount += 1
+                            else
+                                SkippedCount += 1;
+                        until FixedAsset.Next() = 0;
+
+                    CurrPage.Update(false);
+                    Message(UpdateDimFromStaffMsg, UpdatedCount, SkippedCount);
+                end;
+            }
             action("ICT/Computer Register")
             {
                 ApplicationArea = All;
@@ -218,6 +249,8 @@ pageextension 52193482 pageextension50155 extends "Fixed Asset List"
         }
     }
 
-
+    var
+        UpdateDimFromStaffQst: Label 'Update dimensions from the employee in Staff No for %1 selected fixed asset(s)?', Comment = '%1 = number of assets';
+        UpdateDimFromStaffMsg: Label '%1 fixed asset(s) updated.\%2 skipped (no Staff No, employee not found, or dimensions already up to date).', Comment = '%1 = updated count, %2 = skipped count';
 }
 

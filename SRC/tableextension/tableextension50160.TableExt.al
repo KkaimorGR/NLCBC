@@ -719,6 +719,42 @@ tableextension 52193487 tableextension50160 extends "Fixed Asset"
     //end;
 
 
+    /// <summary>
+    /// Copies the Global Dimension 1 (Workstation) and Global Dimension 2 (Directorate)
+    /// of the employee in "Staff No" to this fixed asset. Validating the fields also
+    /// updates the asset's Default Dimensions.
+    /// Blank employee dimensions are skipped so existing asset values are not cleared.
+    /// </summary>
+    /// <returns>True if at least one dimension was changed.</returns>
+    procedure UpdateDimensionsFromStaff(): Boolean
+    var
+        HREmployee: Record "HR Employees";
+        DimValue1: Code[20];
+        DimValue2: Code[20];
+        Updated: Boolean;
+    begin
+        if Rec."Staff No" = '' then
+            exit(false);
+        if not HREmployee.Get(Rec."Staff No") then
+            exit(false);
+
+        DimValue1 := CopyStr(HREmployee."Global Dimension 1 Code", 1, MaxStrLen(DimValue1));
+        DimValue2 := CopyStr(HREmployee."Global Dimension 2 Code", 1, MaxStrLen(DimValue2));
+
+        if (DimValue1 <> '') and (DimValue1 <> Rec."Global Dimension 1 Code") then begin
+            Rec.Validate("Global Dimension 1 Code", DimValue1);
+            Updated := true;
+        end;
+        if (DimValue2 <> '') and (DimValue2 <> Rec."Global Dimension 2 Code") then begin
+            Rec.Validate("Global Dimension 2 Code", DimValue2);
+            Updated := true;
+        end;
+
+        if Updated then
+            Rec.Modify(true);
+        exit(Updated);
+    end;
+
     var
         FALedEntry: Record "FA Ledger Entry";
         prpayrollsetup: Record "Purchases & Payables Setup";
