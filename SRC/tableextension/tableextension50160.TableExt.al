@@ -745,7 +745,7 @@ tableextension 52193487 tableextension50160 extends "Fixed Asset"
         //     Rec.Validate("Global Dimension 1 Code", DimValue1);
         //     Updated := true;
         // end;
-        if (DimValue2 <> '') and (DimValue2 <> Rec."Responsibility Center") then begin
+        if DimValue2 <> '' then begin
             Rec.Validate("Responsibility Center", DimValue2);
             Updated := true;
         end;
