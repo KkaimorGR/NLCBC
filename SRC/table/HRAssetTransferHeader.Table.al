@@ -662,6 +662,10 @@ Table 52193494 "HR Asset Transfer Header"
         {
             DataClassification = ToBeClassified;
         }
+        field(50037; Accepted; Boolean)
+        {
+            DataClassification = ToBeClassified;
+        }
 
         // field(50036; Quantity; Decimal)
         // {

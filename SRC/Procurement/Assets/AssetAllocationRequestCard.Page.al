@@ -84,6 +84,10 @@ Page 52193557 "Asset Allocation Request Card"
                     ApplicationArea = Basic;
                     Editable = false;
                 }
+                field(Accepted; Accepted)
+                {
+                    ApplicationArea = all;
+                }
 
 
             }

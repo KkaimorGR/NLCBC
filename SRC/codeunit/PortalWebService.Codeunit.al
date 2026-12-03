@@ -7439,13 +7439,13 @@ HRApplicantQualifications_2.RenewalDate := ApplicantEducationBackground.RenewalD
             TransferLinesReq.SetRange(Issue, true);
             if TransferLinesReq.Find('-') then begin
                 repeat
-
                     fasset.Reset;
                     fasset.SetRange(fasset."No.", TransferLinesReq."No.");
                     if fasset.Find('-') then begin
                         // fasset."Global Dimension 2 Code" := TransferLinesReq."Global Dimension 2 Code";
                         // fasset."Responsible Office/Officer" := TransferLinesReq."Dimension 2 Name";
                         fasset."Staff No" := Header."Staff No.";
+                        fasset.Validate(fasset."Staff No");
                         fasset."Staff Name" := Header."Staff Name";
                         HrRecord.Reset();
                         HrRecord.SetRange("No.", Header."Staff No.");
@@ -7464,6 +7464,29 @@ HRApplicantQualifications_2.RenewalDate := ApplicantEducationBackground.RenewalD
             end
             Else
                 Error('Kindly check the Asset to issue');
+        end
+        else
+            status := 'Document Number Not Found';
+    end;
+
+    procedure AcceptAsset(DocNo: Code[40]) status: Text
+    var
+        Header: Record "HR Asset Transfer Header";
+    begin
+        Header.Reset();
+        Header.SetRange("No.", DocNo);
+        if Header.FindFirst() then begin
+            if Header.Accepted = true then
+                Error('This Document %1 has already been Accepted', Header."No.");
+
+            if Header.Status <> Header.Status::Issued then
+                Error('The Asset(s) on Document %1 have not yet been Issued', Header."No.");
+
+            Header.Accepted := true;
+            if Header.Modify() then
+                status := 'Asset Accepted Successfully'
+            else
+                status := 'An Error Occured';
         end
         else
             status := 'Document Number Not Found';
