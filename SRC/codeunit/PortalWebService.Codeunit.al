@@ -6447,6 +6447,7 @@ HRApplicantQualifications_2.RenewalDate := ApplicantEducationBackground.RenewalD
         StoreHeaders."Invoice No" := InVNO;
         StoreHeaders."Requester ID" := UserCode;
         StoreHeaders.Validate(StoreHeaders."Requester ID");
+        StoreHeaders."Received Date" := 0D;
         if StoreHeaders.Insert(false) then
             exit(DocNo)
         else
@@ -6853,6 +6854,7 @@ HRApplicantQualifications_2.RenewalDate := ApplicantEducationBackground.RenewalD
                                 end;
                                 ReqLine.Issued := true;
                                 ReqLine.Modify();
+                                Storeheaders."Date Received" := Today;
                                 Storeheaders."Issued By" := UserCode;
                                 Storeheaders.Modify();
                             end;
@@ -6912,6 +6914,7 @@ HRApplicantQualifications_2.RenewalDate := ApplicantEducationBackground.RenewalD
                 Storeheaders.Received := true;
                 Storeheaders."Received Date" := Today;
                 Storeheaders."Received By" := UserCode;
+                Storeheaders."Date Received" := Today;
                 Storeheaders.Modify();
             end;
         end;

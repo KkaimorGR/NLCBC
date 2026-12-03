@@ -55,6 +55,7 @@ Page 52193510 "HR Asset Issue Card"
             part(Control9; "Asset Issue Request Line")
             {
                 Editable = Line;
+                ApplicationArea = all;
                 SubPageLink = "No." = field("No.");
             }
         }

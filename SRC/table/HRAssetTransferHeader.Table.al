@@ -166,6 +166,8 @@ Table 52193494 "HR Asset Transfer Header"
                                     fasset.SetRange("No.", HrAssetsLines."Return No");
                                     if fasset.Find('-') then begin
                                         fasset.Returned := true;
+                                        fasset."Staff No" := '';
+                                        fasset."Staff Name" := '';
                                         fasset."Returned Reason" := HrAssetsLines.Remarks;
                                         fasset."Returned By" := UserId;
                                         fasset.Modify();
@@ -359,7 +361,7 @@ Table 52193494 "HR Asset Transfer Header"
                             end;
                         end;
                     end;
-                    if rec."Document Type" = "Document Type"::"Asset Transfer" then begin
+                    if (rec."Document Type" = "Document Type"::"Asset Transfer") or (rec."Document Type" = "Document Type"::"Asset Movement") then begin
                         TransferLines.Reset();
                         TransferLines.SetRange("No.", rec."No.");
                         if TransferLines.Find('-') then begin
