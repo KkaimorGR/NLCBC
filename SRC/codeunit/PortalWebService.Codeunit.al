@@ -4337,12 +4337,12 @@ HRApplicantQualifications_2.RenewalDate := ApplicantEducationBackground.RenewalD
         StoreHeaders: Record "Store Requistion Headers";
         Header: Record "HR Asset Transfer Header";
     begin
-        HrEmp.Reset();
-        HrEmp.Setrange(HrEmp."User ID", ApproverID);
-        if HrEmp.find('-') then begin
-            if HREmp."OTP Code" <> otp then
-                Error('Invalid OTP Code');
-        end;
+        // HrEmp.Reset();
+        // HrEmp.Setrange(HrEmp."User ID", ApproverID);
+        // if HrEmp.find('-') then begin
+        //     if HREmp."OTP Code" <> otp then
+        //         Error('Invalid OTP Code');
+        // end;
         ApprovalEntry.Reset();
         ApprovalEntry.SetRange(ApprovalEntry."Document No.", DocumentNo);
         ApprovalEntry.SetRange(ApprovalEntry."Approver ID", ApproverID);
