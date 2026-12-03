@@ -366,65 +366,65 @@ Table 52193494 "HR Asset Transfer Header"
                         TransferLines.SetRange("No.", rec."No.");
                         if TransferLines.Find('-') then begin
                             repeat
-                                if TransferLines.Quantity > 0 then begin
 
-                                    fasset.Reset;
-                                    with TransferLines
-                                     do begin
-                                        ItemsRec.Reset();
-                                        ItemsRec.SetRange("No.", TransferLines."No.");
-                                        if ItemsRec.Find('-') then begin
-                                            ItemsRec.Status := ItemsRec.Status::Approved;
-                                            ItemsRec.Modify();
+
+                                fasset.Reset;
+                                with TransferLines
+                                 do begin
+                                    ItemsRec.Reset();
+                                    ItemsRec.SetRange("No.", TransferLines."No.");
+                                    if ItemsRec.Find('-') then begin
+                                        ItemsRec.Status := ItemsRec.Status::Approved;
+                                        ItemsRec.Modify();
+                                    end;
+                                    FSetup.get();
+                                    fasset.Reset();
+                                    fasset.SetRange("No.", TransferLines."Asset No.");
+                                    if fasset.Find('-') then begin
+                                        NextCode := NoSeriesMgnt.GetNextNo(FSetup."Fixed Asset Nos.", WorkDate, true);
+                                        // fasset."No." := NextCode;
+                                        fasset.Description := PadStr(TransferLines."Asset Description", 50);
+                                        if TransferLines."New Responsible Employee Code" <> '' then begin
+                                            // fasset."Supplier Name" := TransferLines."Supplier Name";
+                                            fasset."Staff No" := TransferLines."New Responsible Employee Code";
+                                            fasset.Validate(fasset."Staff No");
                                         end;
-                                        FSetup.get();
-                                        fasset.Reset();
-                                        fasset.SetRange("No.", TransferLines."No.");
-                                        if fasset.Find('-') then begin
-                                            NextCode := NoSeriesMgnt.GetNextNo(FSetup."Fixed Asset Nos.", WorkDate, true);
-                                            // fasset."No." := NextCode;
-                                            fasset.Description := PadStr(TransferLines."Asset Description", 50);
-                                            if TransferLines."New Responsible Employee Code" <> '' then begin
-                                                // fasset."Supplier Name" := TransferLines."Supplier Name";
-                                                fasset."Staff No" := TransferLines."New Responsible Employee Code";
-                                                fasset.Validate(fasset."Staff No");
-                                            end;
-                                            // fasset."IFMIS Order No" := SReqLines."Approved IFMIS No.";
-                                            // fasset."IFMIS Code" := SReqLines."Approved Assset Code";
-                                            //fasset."Asset Movement Status" := fasset."asset movement status"::New;
-                                            fasset."FA Class Code" := fasset."FA Class Code";
+                                        // fasset."IFMIS Order No" := SReqLines."Approved IFMIS No.";
+                                        // fasset."IFMIS Code" := SReqLines."Approved Assset Code";
+                                        //fasset."Asset Movement Status" := fasset."asset movement status"::New;
+                                        fasset."FA Class Code" := fasset."FA Class Code";
 
-                                            // fasset."Supplier Name" := SReqLines."Supplier Name";
-                                            // fasset."IFMIS Order No" := SReqLines."Approved IFMIS No.";
-                                            fasset."FA Location Code" := fasset."FA Location Code";
-                                            // fasset."Location Code" := 'MAIN';
-                                            if TransferLines."New Asset Location" <> '' then
-                                                fasset."Location Name" := TransferLines."New Asset Location";
-                                            // fasset.Modify();
-                                            Deprec.Reset();
-                                            Deprec.SetRange("FA No.", fasset."No.");
-                                            Deprec.SetRange("Depreciation Book Code", 'NLC');
-                                            if Deprec.Find('-') then begin
-                                                Deprec."FA No." := fasset."No.";
-                                                Deprec."Depreciation Book Code" := 'NLC';
-                                                Deprec."FA Posting Group" := 'OFFICEQUIP';
-                                                Deprec."Book Value" := SReqLines."Line Amount";
-                                                Deprec."Depreciation Method" := Deprec."depreciation method"::"Straight-Line";
-                                                Deprec."Depreciation Starting Date" := StoreRequistionHeaders."Document Date";
-                                                Deprec.Modify();
-                                            end else begin
-                                                Deprec.Init();
-                                                Deprec."FA No." := fasset."No.";
-                                                Deprec."Depreciation Book Code" := 'NLC';
-                                                Deprec."FA Posting Group" := 'OFFICEQUIP';
-                                                Deprec."Book Value" := SReqLines."Line Amount";
-                                                Deprec."Depreciation Method" := Deprec."depreciation method"::"Straight-Line";
-                                                Deprec."Depreciation Starting Date" := StoreRequistionHeaders."Document Date";
-                                                Deprec.Insert(true);
-                                            end;
+                                        // fasset."Supplier Name" := SReqLines."Supplier Name";
+                                        // fasset."IFMIS Order No" := SReqLines."Approved IFMIS No.";
+                                        fasset."FA Location Code" := fasset."FA Location Code";
+                                        // fasset."Location Code" := 'MAIN';
+                                        if TransferLines."New Asset Location" <> '' then
+                                            fasset."Location Name" := TransferLines."New Asset Location";
+                                        fasset.Modify();
+                                        Deprec.Reset();
+                                        Deprec.SetRange("FA No.", fasset."No.");
+                                        Deprec.SetRange("Depreciation Book Code", 'NLC');
+                                        if Deprec.Find('-') then begin
+                                            Deprec."FA No." := fasset."No.";
+                                            Deprec."Depreciation Book Code" := 'NLC';
+                                            Deprec."FA Posting Group" := 'OFFICEQUIP';
+                                            Deprec."Book Value" := SReqLines."Line Amount";
+                                            Deprec."Depreciation Method" := Deprec."depreciation method"::"Straight-Line";
+                                            Deprec."Depreciation Starting Date" := StoreRequistionHeaders."Document Date";
+                                            Deprec.Modify();
+                                        end else begin
+                                            Deprec.Init();
+                                            Deprec."FA No." := fasset."No.";
+                                            Deprec."Depreciation Book Code" := 'NLC';
+                                            Deprec."FA Posting Group" := 'OFFICEQUIP';
+                                            Deprec."Book Value" := SReqLines."Line Amount";
+                                            Deprec."Depreciation Method" := Deprec."depreciation method"::"Straight-Line";
+                                            Deprec."Depreciation Starting Date" := StoreRequistionHeaders."Document Date";
+                                            Deprec.Insert(true);
                                         end;
                                     end;
                                 end;
+
                             until SReqLines.Next() = 0;
                         end;
 
